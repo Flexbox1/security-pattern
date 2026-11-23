@@ -1,0 +1,5 @@
+deploy/compose/secrets/
+deploy/compose/.env
+__pycache__/
+*.pyc
+.venv/

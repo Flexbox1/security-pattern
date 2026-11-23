@@ -1,0 +1,171 @@
+name: ${COMPOSE_PROJECT_NAME:-security-pattern}
+
+networks:
+  edge:       { driver: bridge }
+  core:       { driver: bridge, internal: true }
+  data:       { driver: bridge, internal: true }
+  sandbox-a:  { driver: bridge, internal: true }
+  sandbox-b:  { driver: bridge, internal: true }
+  monitoring: { driver: bridge }
+
+x-hardened: &hardened
+  read_only: true
+  user: "10001:10001"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 128
+  restart: unless-stopped
+  tmpfs: ["/tmp:size=32m"]
+
+x-hc: &hc
+  interval: 10s
+  timeout: 3s
+  retries: 5
+  start_period: 15s
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: security }
+    networks: [ data ]
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro      # ← сюда
+    healthcheck: { <<: *hc, test: [ "CMD-SHELL", "pg_isready -U app -d security" ] }
+
+  vault:
+    image: hashicorp/vault:1.17
+    command: ["server", "-dev", "-dev-root-token-id=dev-root-token"]
+    environment: { VAULT_DEV_LISTEN_ADDRESS: "0.0.0.0:8200" }
+    cap_add: [IPC_LOCK]
+    networks: [data]
+    healthcheck: { <<: *hc, test: ["CMD", "vault", "status", "-address=http://127.0.0.1:8200"] }
+
+  gateway:
+    <<: *hardened
+    build: ../../services/gateway
+    networks: [edge, core, monitoring]
+    ports: ["8080:8080"]
+    environment:
+      SERVICE_NAME: gateway
+      JWT_TTL_SECONDS: "${JWT_TTL_SECONDS}"
+      PDP_URL: http://authorization:8080
+      AUDIT_URL: http://audit:8080
+      PROCESSING_URL: http://processing:8080
+      JWT_PRIVATE_KEY_PATH: /run/secrets/jwt_private_key
+      JWT_PUBLIC_KEY_PATH: /run/secrets/jwt_public_key
+    secrets: [jwt_private_key, jwt_public_key]
+    healthcheck: { <<: *hc, test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/health')"] }
+    mem_limit: 256m
+    depends_on:
+      authorization: { condition: service_healthy }
+      audit: { condition: service_healthy }
+
+  authorization:
+    <<: *hardened
+    build: ../../services/authorization
+    networks: [ core, data, monitoring ]
+    environment:
+      SERVICE_NAME: authorization
+      POLICY_PATH: /etc/policy/policy.yaml
+      AUDIT_URL: http://audit:8080
+      DB_DSN_FILE: /run/secrets/pdp_dsn
+    secrets: [ pdp_dsn ]
+    volumes: [ ./policy:/etc/policy:ro ]
+    healthcheck: { <<: *hc, test: [ "CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/health')" ] }
+    mem_limit: 256m
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  processing:
+    <<: *hardened
+    build: ../../services/processing
+    networks: [ core, monitoring ]
+    environment:
+      SERVICE_NAME: processing
+      SECURITY_URL: http://security:8443
+      AUDIT_URL: http://audit:8080
+      SANDBOX_MODE: local
+    healthcheck: { <<: *hc, test: [ "CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/health')" ] }
+    mem_limit: 256m
+    depends_on:
+      security: { condition: service_healthy }
+
+  security:
+    <<: *hardened
+    build: ../../services/security
+    networks: [ core, data, sandbox-a, sandbox-b, monitoring ]
+    environment:
+      SERVICE_NAME: security
+      KMS_URL: http://vault:8200
+      KMS_TOKEN_FILE: /run/secrets/kms_token
+      DB_DSN_FILE: /run/secrets/db_dsn
+      AUDIT_URL: http://audit:8080
+      KEY_CACHE_TTL: "${KEY_CACHE_TTL}"
+    secrets: [ db_dsn, kms_token ]
+    healthcheck: { <<: *hc, test: [ "CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8443/health')" ] }
+    mem_limit: 512m
+    depends_on:
+      postgres: { condition: service_healthy }
+      vault: { condition: service_healthy }
+
+  audit:
+    <<: *hardened
+    build: ../../services/audit
+    networks: [ core, data, monitoring ]
+    environment:
+      SERVICE_NAME: audit
+      DB_DSN_FILE: /run/secrets/audit_dsn
+      RETENTION_DAYS: "${RETENTION_DAYS}"
+    secrets: [ audit_dsn ]
+    healthcheck: { <<: *hc, test: [ "CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/health')" ] }
+    mem_limit: 256m
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  sandbox-a:
+    <<: *hardened
+    build: ../../services/processing
+    networks: [sandbox-a]
+    environment: { SERVICE_NAME: sandbox-a, TENANT_ID: tenant-a }
+    tmpfs: ["/work:size=64m,mode=0700", "/tmp:size=16m"]
+    mem_limit: 256m
+    depends_on:
+      security: { condition: service_healthy }
+
+  sandbox-b:
+    <<: *hardened
+    build: ../../services/processing
+    networks: [sandbox-b]
+    environment: { SERVICE_NAME: sandbox-b, TENANT_ID: tenant-b }
+    tmpfs: ["/work:size=64m,mode=0700", "/tmp:size=16m"]
+    mem_limit: 256m
+    depends_on:
+      security: { condition: service_healthy }
+
+  prometheus:
+    image: prom/prometheus:v2.55.0
+    networks: [monitoring]
+    ports: ["9090:9090"]
+    volumes:
+      - ../../monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../../monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    networks: [monitoring]
+    ports: ["3000:3000"]
+    environment: { GF_SECURITY_ADMIN_PASSWORD: admin }
+    volumes: [grafana-data:/var/lib/grafana]
+
+secrets:
+  jwt_private_key: { file: ./secrets/jwt_private_key.pem }
+  jwt_public_key:  { file: ./secrets/jwt_public_key.pem }
+  db_dsn:          { file: ./secrets/db_dsn.txt }
+  kms_token:       { file: ./secrets/kms_token.txt }
+  pdp_dsn:         { file: ./secrets/pdp_dsn.txt }
+  audit_dsn:       { file: ./secrets/audit_dsn.txt }
+
+volumes:
+  pg-data:
+  grafana-data:

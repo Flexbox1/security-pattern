@@ -1,0 +1,12 @@
+groups:
+  - name: security-pattern
+    rules:
+      - alert: PdpDenialSpike
+        expr: sum by (tenant_id) (rate(pdp_decisions_total{decision="deny"}[5m])) > 10
+        for: 2m
+        labels: { severity: high }
+        annotations: { summary: "Всплеск отказов PDP (сценарий У1)" }
+      - alert: ForeignDecryptAttempt
+        expr: increase(security_decrypt_foreign_total[5m]) > 0
+        labels: { severity: high }
+        annotations: { summary: "Попытка расшифрования чужой записи (сценарий У2)" }

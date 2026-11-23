@@ -1,0 +1,6 @@
+version: "1.4.0"
+roles:
+  owner:
+    record: [read, write, process]
+  viewer:
+    record: [read]
