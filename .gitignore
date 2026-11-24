@@ -3,3 +3,5 @@ deploy/compose/.env
 __pycache__/
 *.pyc
 .venv/
+*.pem
+.DS_Store
