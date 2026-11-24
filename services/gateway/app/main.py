@@ -55,7 +55,7 @@ class TokenBucket:
 bucket = TokenBucket()
 
 # ---------- аудит (fail-open, асинхронно) ----------
-http = httpx.AsyncClient(timeout=2.0)
+http = httpx.AsyncClient(timeout=60.0)
 
 async def audit(event_type: str, tenant_id: Optional[str], request_id: str,
                 subject: Optional[str] = None, reason: str = "", obj: str = ""):

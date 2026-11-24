@@ -68,14 +68,9 @@ def _evict():
 
 async def current_key(tenant_id: str) -> tuple[int, bytes]:
     with pool.connection() as c:
-        if body.ref:
-            row = c.execute("SELECT object_id, tenant_id, key_version, nonce, tag, ciphertext "
-                            "FROM envelopes WHERE ref=%s", (body.ref,)).fetchone()
-        else:
-            row = c.execute("SELECT object_id, tenant_id, key_version, nonce, tag, ciphertext "
-                            "FROM envelopes WHERE object_id=%s ORDER BY created_at DESC LIMIT 1",
-                            (body.object_id,)).fetchone()
-    if row is None:                             # первый ключ арендатора
+        row = c.execute("SELECT key_version, wrapped_dek FROM tenant_keys WHERE tenant_id=%s "
+                        "ORDER BY key_version DESC LIMIT 1", (tenant_id,)).fetchone()
+    if row is None:
         dek = AESGCM.generate_key(256)
         wrapped = await wrap(dek)
         with pool.connection() as c:
@@ -149,8 +144,13 @@ async def decrypt(body: DecIn, x_tenant_id: Optional[str] = Header(None),
                   x_request_id: str = Header(default_factory=lambda: str(uuid.uuid4()))):
     validate_ctx(body.tenant_id, x_tenant_id)
     with pool.connection() as c:
-        row = c.execute("SELECT object_id, tenant_id, key_version, nonce, tag, ciphertext "
-                        "FROM envelopes WHERE ref=%s", (body.ref,)).fetchone()
+        if body.ref:
+            row = c.execute("SELECT object_id, tenant_id, key_version, nonce, tag, ciphertext "
+                            "FROM envelopes WHERE ref=%s", (body.ref,)).fetchone()
+        else:
+            row = c.execute("SELECT object_id, tenant_id, key_version, nonce, tag, ciphertext "
+                            "FROM envelopes WHERE object_id=%s ORDER BY created_at DESC LIMIT 1",
+                            (body.object_id,)).fetchone()
     if row is None:
         raise HTTPException(404, {"reason_code": "NOT_FOUND"})
     object_id, owner, version, nonce, tag, ct = row

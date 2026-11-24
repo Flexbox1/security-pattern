@@ -58,7 +58,11 @@ async def read(object_id: str, request: Request):
     r = await http.post(f"{SECURITY_URL}/v1/decrypt", headers=sec_headers(c),
                         json={"tenant_id": c.tenant_id, "object_id": object_id})
     if r.status_code != 200:
-        raise HTTPException(r.status_code, r.json())
+        try:
+            detail = r.json()
+        except Exception:
+            detail = {"reason_code": "SECURITY_ERROR"}
+        raise HTTPException(r.status_code, detail)
     return {"object_id": object_id, "tenant_id": c.tenant_id, "data": r.json()["plaintext"]}
 
 @app.post("/v1/data/{object_id}")
@@ -68,7 +72,11 @@ async def write(object_id: str, request: Request):
     r = await http.post(f"{SECURITY_URL}/v1/encrypt", headers=sec_headers(c),
                         json={"tenant_id": c.tenant_id, "object_id": object_id, "plaintext": str(body.get("payload", ""))})
     if r.status_code != 200:
-        raise HTTPException(r.status_code, r.json())
+        try:
+            detail = r.json()
+        except Exception:
+            detail = {"reason_code": "SECURITY_ERROR"}
+        raise HTTPException(r.status_code, detail)
     return {"object_id": object_id, "stored": True, **r.json()}
 
 # ---------- задания ----------
@@ -90,12 +98,12 @@ async def create_job(body: JobIn, request: Request):
         jobs_total.labels("denied", c.tenant_id).inc()
         await audit("SANDBOX_FINISHED", c.tenant_id, c.request_id, c.subject, body.object_id, str(e))
         raise HTTPException(403, {"reason_code": str(e)})
-    except ValueError as e:
-        raise HTTPException(400, {"reason_code": str(e)})
     except Exception as e:
+        # детали только в лог: наружу уходит лишь код причины
+        log.error("sandbox %s failed: %s", name, e)
         jobs_total.labels("failed", c.tenant_id).inc()
         await audit("SANDBOX_FINISHED", c.tenant_id, c.request_id, c.subject, body.object_id, "FAILED")
-        raise HTTPException(500, {"reason_code": "SANDBOX_FAILED", "detail": str(e)})
+        raise HTTPException(500, {"reason_code": "SANDBOX_FAILED"})
     jobs_total.labels("completed", c.tenant_id).inc()
     await audit("SANDBOX_FINISHED", c.tenant_id, c.request_id, c.subject, body.object_id, "OK")
     return {"job": name, "status": "completed", **result}
@@ -132,7 +140,9 @@ def run_k8s_job(name: str, c: Ctx, body: JobIn) -> dict:
         if s.succeeded or s.failed: break
         time.sleep(1)
     pod = core.list_namespaced_pod(ns, label_selector=f"job-name={name}").items[0]
-    out = core.read_namespaced_pod_log(pod.metadata.name, ns).strip().splitlines()[-1]
+    # _preload_content=False: берём сырой лог, иначе клиент сам распарсит JSON-строку и вернёт str(dict)
+    raw = core.read_namespaced_pod_log(pod.metadata.name, ns, _preload_content=False).data.decode()
+    out = raw.strip().splitlines()[-1]
     batch.delete_namespaced_job(name, ns, propagation_policy="Background")   # том уничтожается вместе с Job
     res = json.loads(out)
     if "error" in res:

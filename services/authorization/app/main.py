@@ -61,8 +61,9 @@ def role_allows(roles: list[str], object_type: str, action: str) -> bool:
 def owner_tenant(object_type: str, object_id: str) -> Optional[str]:
     if object_type != "record":
         return None
+    base_id = object_id.split(":", 1)[0]
     with pool.connection() as conn:
-        row = conn.execute("SELECT tenant_id FROM records WHERE id = %s", (object_id,)).fetchone()
+        row = conn.execute("SELECT tenant_id FROM records WHERE id = %s", (base_id,)).fetchone()
     return row[0] if row else None
 
 @app.get("/health")

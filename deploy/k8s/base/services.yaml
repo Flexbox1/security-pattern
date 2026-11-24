@@ -8,16 +8,26 @@ spec:
     metadata: { labels: { app: gateway } }
     spec:
       automountServiceAccountToken: false
+      volumes:
+        - { name: secrets, secret: { secretName: svc-secrets } }
       securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: gateway
           image: gateway:dev
           imagePullPolicy: Never
-          env: [{ name: SERVICE_NAME, value: gateway }]
+          env:
+            - { name: SERVICE_NAME, value: gateway }
+            - { name: JWT_PRIVATE_KEY_PATH, value: /run/secrets/jwt_private_key }
+            - { name: JWT_PUBLIC_KEY_PATH, value: /run/secrets/jwt_public_key }
+            - { name: JWT_TTL_SECONDS, value: "900" }
+            - { name: PDP_URL, value: http://authorization:8080 }
+            - { name: PROCESSING_URL, value: http://processing:8080 }
+            - { name: AUDIT_URL, value: http://audit:8080 }
           ports: [{ containerPort: 8080 }]
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: 100m, memory: 64Mi }, limits: { cpu: 500m, memory: 256Mi } }
           readinessProbe: { httpGet: { path: /health, port: 8080 }, periodSeconds: 5 }
+          volumeMounts: [{ name: secrets, mountPath: /run/secrets, readOnly: true }]
 ---
 apiVersion: v1
 kind: Service
@@ -36,12 +46,22 @@ spec:
     metadata: { labels: { app: authorization } }
     spec:
       automountServiceAccountToken: false
+      volumes:
+        - { name: secrets, secret: { secretName: svc-secrets } }
+        - { name: policy, configMap: { name: pdp-policy } }
       securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: authorization
           image: authorization:dev
           imagePullPolicy: Never
-          env: [{ name: SERVICE_NAME, value: authorization }]
+          env:
+            - { name: SERVICE_NAME, value: authorization }
+            - { name: POLICY_PATH, value: /etc/policy/policy.yaml }
+            - { name: DB_DSN_FILE, value: /run/secrets/pdp_dsn }
+            - { name: AUDIT_URL, value: http://audit:8080 }
+          volumeMounts:
+            - { name: secrets, mountPath: /run/secrets, readOnly: true }
+            - { name: policy, mountPath: /etc/policy, readOnly: true }
           ports: [{ containerPort: 8080 }]
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: 100m, memory: 64Mi }, limits: { cpu: 500m, memory: 256Mi } }
@@ -63,13 +83,19 @@ spec:
   template:
     metadata: { labels: { app: processing } }
     spec:
-      automountServiceAccountToken: false
+      serviceAccountName: processing
       securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: processing
           image: processing:dev
           imagePullPolicy: Never
-          env: [{ name: SERVICE_NAME, value: processing }]
+          env:
+            - { name: SERVICE_NAME, value: processing }
+            - { name: SECURITY_URL, value: http://security.security-pattern:8443 }
+            - { name: AUDIT_URL, value: http://audit:8080 }
+            - { name: SANDBOX_MODE, value: k8s }
+            - { name: SANDBOX_IMAGE, value: processing:dev }
+            - { name: NAMESPACE_PREFIX, value: tenant- }
           ports: [{ containerPort: 8080 }]
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: 100m, memory: 64Mi }, limits: { cpu: 500m, memory: 256Mi } }
@@ -92,16 +118,25 @@ spec:
     metadata: { labels: { app: security } }
     spec:
       automountServiceAccountToken: false
+      volumes:
+        - { name: secrets, secret: { secretName: svc-secrets } }
       securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: security
           image: security:dev
           imagePullPolicy: Never
-          env: [{ name: SERVICE_NAME, value: security }]
+          env:
+            - { name: SERVICE_NAME, value: security }
+            - { name: KMS_URL, value: http://vault:8200 }
+            - { name: KMS_TOKEN_FILE, value: /run/secrets/kms_token }
+            - { name: DB_DSN_FILE, value: /run/secrets/db_dsn }
+            - { name: AUDIT_URL, value: http://audit:8080 }
+            - { name: KEY_CACHE_TTL, value: "300" }
           ports: [{ containerPort: 8443 }]
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: 100m, memory: 64Mi }, limits: { cpu: 500m, memory: 256Mi } }
           readinessProbe: { httpGet: { path: /health, port: 8443 }, periodSeconds: 5 }
+          volumeMounts: [{ name: secrets, mountPath: /run/secrets, readOnly: true }]
 ---
 apiVersion: v1
 kind: Service
@@ -120,16 +155,22 @@ spec:
     metadata: { labels: { app: audit } }
     spec:
       automountServiceAccountToken: false
+      volumes:
+        - { name: secrets, secret: { secretName: svc-secrets } }
       securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: audit
           image: audit:dev
           imagePullPolicy: Never
-          env: [{ name: SERVICE_NAME, value: audit }]
+          env:
+            - { name: SERVICE_NAME, value: audit }
+            - { name: DB_DSN_FILE, value: /run/secrets/audit_dsn }
+            - { name: RETENTION_DAYS, value: "90" }
           ports: [{ containerPort: 8080 }]
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: 100m, memory: 64Mi }, limits: { cpu: 500m, memory: 256Mi } }
           readinessProbe: { httpGet: { path: /health, port: 8080 }, periodSeconds: 5 }
+          volumeMounts: [{ name: secrets, mountPath: /run/secrets, readOnly: true }]
 ---
 apiVersion: v1
 kind: Service
