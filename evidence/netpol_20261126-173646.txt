@@ -1,0 +1,55 @@
+Сетевой тест изоляции, 20261126-173646
+Источник: pod/probe в tenant-a (role=sandbox)
+Итог: соответствует ожиданию
+
+Контроль: target (192.168.38.185) слушает 8080 изнутри своего пода
+
+OPEN     security.security-pattern:8443  ожидалось OPEN     ok
+BLOCKED  gateway.security-pattern:8080  ожидалось BLOCKED  ok    [command terminated with exit code 1]
+BLOCKED  authorization.security-pattern:8080  ожидалось BLOCKED  ok    [command terminated with exit code 1]
+BLOCKED  audit.security-pattern:8080  ожидалось BLOCKED  ok    [command terminated with exit code 1]
+BLOCKED  postgres.security-pattern:5432  ожидалось BLOCKED  ok    [command terminated with exit code 1]
+BLOCKED  vault.security-pattern:8200  ожидалось BLOCKED  ok    [command terminated with exit code 1]
+BLOCKED  192.168.38.185:8080  ожидалось BLOCKED  ok    [command terminated with exit code 1]
+BLOCKED  1.1.1.1:443   ожидалось BLOCKED  ok    [command terminated with exit code 1]
+
+Поды Calico и тестовые поды:
+kube-system          calico-kube-controllers-68865dfcb6-phjq9                 1/1     Running   1 (5h19m ago)   41h     192.168.38.150   security-pattern-control-plane   <none>           <none>
+kube-system          calico-node-blfs9                                        1/1     Running   1 (5h19m ago)   41h     172.18.0.2       security-pattern-control-plane   <none>           <none>
+tenant-a             probe                                                    1/1     Running   0               24s     192.168.38.184   security-pattern-control-plane   <none>           <none>
+tenant-b             target                                                   1/1     Running   0               24s     192.168.38.185   security-pattern-control-plane   <none>           <none>
+
+NetworkPolicy в tenant-a:
+Name:         allow-security-and-dns
+Namespace:    tenant-a
+Created on:   2026-11-24 23:49:09 +0300 MSK
+Labels:       <none>
+Annotations:  <none>
+Spec:
+  PodSelector:     role=sandbox
+  Not affecting ingress traffic
+  Allowing egress traffic:
+    To Port: 8443/TCP
+    To:
+      NamespaceSelector: kubernetes.io/metadata.name=security-pattern
+      PodSelector: app=security
+    ----------
+    To Port: 53/UDP
+    To:
+      NamespaceSelector: kubernetes.io/metadata.name=kube-system
+  Policy Types: Egress
+
+
+Name:         default-deny
+Namespace:    tenant-a
+Created on:   2026-11-24 23:49:09 +0300 MSK
+Labels:       <none>
+Annotations:  <none>
+Spec:
+  PodSelector:     <none> (Allowing the specific traffic to all pods in this namespace)
+  Allowing ingress traffic:
+    <none> (Selected pods are isolated for ingress connectivity)
+  Allowing egress traffic:
+    <none> (Selected pods are isolated for egress connectivity)
+  Policy Types: Ingress, Egress
+
