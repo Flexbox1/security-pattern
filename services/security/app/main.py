@@ -25,7 +25,7 @@ CACHE_TTL = int(_require("KEY_CACHE_TTL"))
 KEK_NAME  = "kek"
 ALG       = "AES-256-GCM"
 
-pool = ConnectionPool(DB_DSN, min_size=1, max_size=5)
+pool = ConnectionPool(DB_DSN, min_size=1, max_size=5, check=ConnectionPool.check_connection)
 http = httpx.AsyncClient(timeout=3.0)
 kms  = httpx.AsyncClient(base_url=KMS_URL, headers={"X-Vault-Token": KMS_TOKEN}, timeout=3.0)
 

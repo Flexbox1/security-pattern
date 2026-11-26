@@ -18,7 +18,7 @@ DB_DSN    = open(_require("DB_DSN_FILE")).read().strip()
 RETENTION = int(_require("RETENTION_DAYS"))
 GENESIS   = "0" * 64
 
-pool = ConnectionPool(DB_DSN, min_size=1, max_size=5)
+pool = ConnectionPool(DB_DSN, min_size=1, max_size=5, check=ConnectionPool.check_connection)
 events_total = Counter("audit_events_total", "Security events", ["service", "event_type", "tenant_id"])
 dupes_total  = Counter("audit_duplicates_total", "Duplicate events dropped")
 

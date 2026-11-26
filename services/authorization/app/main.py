@@ -23,7 +23,7 @@ with open(POLICY_PATH) as f:
 POLICY_VERSION = str(POLICY["version"])
 ROLES = POLICY["roles"]
 
-pool = ConnectionPool(DB_DSN, min_size=1, max_size=5)
+pool = ConnectionPool(DB_DSN, min_size=1, max_size=5, check=ConnectionPool.check_connection)
 http = httpx.AsyncClient(timeout=2.0)
 decisions = Counter("pdp_decisions_total", "PDP decisions", ["decision", "tenant_id"])
 

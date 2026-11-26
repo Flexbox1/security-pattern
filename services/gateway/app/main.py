@@ -62,10 +62,13 @@ async def audit(event_type: str, tenant_id: Optional[str], request_id: str,
     event = {"event_id": str(uuid.uuid4()), "timestamp": time.time(), "request_id": request_id,
              "service": "gateway", "tenant_id": tenant_id, "subject": subject,
              "event_type": event_type, "object_id": obj, "reason_code": reason}
-    try:
-        await http.post(f"{AUDIT_URL}/v1/events", json=event)
-    except Exception as e:                      # недоступность аудита не блокирует запрос
-        log.warning("audit unavailable: %s", e)
+    for attempt in (1, 2):
+        try:
+            r = await http.post(f"{AUDIT_URL}/v1/events", json=event)
+            r.raise_for_status()
+            return
+        except Exception as e:  # недоступность аудита не блокирует запрос
+            log.warning("audit unavailable (attempt %d): %s", attempt, e)
 
 # ---------- приложение ----------
 app = FastAPI(title="API Gateway (Enforcement Point)")

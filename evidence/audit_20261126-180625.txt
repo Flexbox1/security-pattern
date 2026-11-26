@@ -1,0 +1,40 @@
+  1  gateway        AUTH_SUCCESS       tenant-a  -                      
+  2  pdp            DECISION_ALLOW     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+  3  gateway        ACCESS_GRANTED     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+  4  security       ENCRYPT            tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+  5  pdp            DECISION_ALLOW     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+  6  gateway        ACCESS_GRANTED     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+  7  security       DECRYPT            tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+  8  pdp            DECISION_ALLOW     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+  9  gateway        ACCESS_GRANTED     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 10  processing     SANDBOX_STARTED    tenant-a  sandbox-tenant-a-ab2de3ca a0a0a0a0-0000-4000-8000-0000000000a1
+ 11  security       DECRYPT            tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 12  security       ENCRYPT            tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1:result
+ 13  processing     SANDBOX_FINISHED   tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 14  pdp            DECISION_ALLOW     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1:result
+ 15  gateway        ACCESS_GRANTED     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1:result
+ 16  security       DECRYPT            tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1:result
+ 17  gateway        AUTH_SUCCESS       tenant-b  -                      
+ 18  pdp            DECISION_DENY      tenant-b  FOREIGN_OWNER          a0a0a0a0-0000-4000-8000-0000000000a1
+ 19  gateway        ACCESS_DENIED      tenant-b  OWNERSHIP_OR_ABSENT    a0a0a0a0-0000-4000-8000-0000000000a1
+ 20  pdp            DECISION_DENY      tenant-b  FOREIGN_OWNER          a0a0a0a0-0000-4000-8000-0000000000a1
+ 21  gateway        ACCESS_DENIED      tenant-b  OWNERSHIP_OR_ABSENT    a0a0a0a0-0000-4000-8000-0000000000a1
+ 22  pdp            DECISION_DENY      tenant-a  ABSENT                 7cd82d1f-9cd1-423e-849e-e378d996a467
+ 23  gateway        ACCESS_DENIED      tenant-a  OWNERSHIP_OR_ABSENT    7cd82d1f-9cd1-423e-849e-e378d996a467
+ 24  pdp            DECISION_DENY      tenant-b  FOREIGN_OWNER          a0a0a0a0-0000-4000-8000-0000000000a1
+ 25  gateway        ACCESS_DENIED      tenant-b  OWNERSHIP_OR_ABSENT    a0a0a0a0-0000-4000-8000-0000000000a1
+ 26  gateway        AUTH_MISSING       -         -                      
+ 27  gateway        AUTH_INVALID       -         DecodeError            
+ 28  pdp            DECISION_ALLOW     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 29  gateway        ACCESS_GRANTED     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 30  security       ENCRYPT            tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 31  pdp            DECISION_ALLOW     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 32  gateway        ACCESS_GRANTED     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 33  security       DECRYPT_FOREIGN_ATTEMPT tenant-a  -                      a0a0a0a0-0000-4000-8000-0000000000a1
+ 34  pdp            DECISION_ALLOW     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 35  gateway        ACCESS_GRANTED     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 36  security       DECRYPT            tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+
+Записей: 36
+Цепочка prev_hash -> hash: связна
+События tenant-a: все на месте
