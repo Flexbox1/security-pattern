@@ -1,0 +1,273 @@
+-[ RECORD 1 ]--+-----------------------------------------------------------------
+seq            | 1
+event_id       | 80f448d5-ee58-40ef-bd1b-185d78005f35
+ts             | 1795699988.929095
+received_at    | 2026-11-26 13:33:08.940252+00
+request_id     | dd24cd6d-7ee0-429c-8f2a-98de5326b8e9
+service        | gateway
+tenant_id      | tenant-a
+subject        | user-a
+event_type     | AUTH_SUCCESS
+object_type    | 
+object_id      | 
+reason_code    | 
+policy_version | 
+extra          | {}
+prev_hash      | 0000000000000000000000000000000000000000000000000000000000000000
+hash           | 35e78faed5d2ee5e63ba413cfd0b2367389ff686cdf6d25dc085e8db61ffd9fe
+-[ RECORD 2 ]--+-----------------------------------------------------------------
+seq            | 2
+event_id       | 09f7160b-1dcb-4ea9-b327-8069317b1633
+ts             | 1795699988.9850247
+received_at    | 2026-11-26 13:33:08.991389+00
+request_id     | 741a7393-889f-4c96-a343-9854bd33a108
+service        | pdp
+tenant_id      | tenant-a
+subject        | user-a
+event_type     | DECISION_ALLOW
+object_type    | record
+object_id      | a0a0a0a0-0000-4000-8000-0000000000a1
+reason_code    | OK
+policy_version | 1.4.0
+extra          | {}
+prev_hash      | 35e78faed5d2ee5e63ba413cfd0b2367389ff686cdf6d25dc085e8db61ffd9fe
+hash           | ad34cdeaf881df16199bfd4d5f50c06f7c85cebfa8d9b63dfbb9c5b705e69d1c
+-[ RECORD 3 ]--+-----------------------------------------------------------------
+seq            | 3
+event_id       | 5ab8013c-6fdc-4dcf-a8a7-7f4362c8f9b7
+ts             | 1795699988.995501
+received_at    | 2026-11-26 13:33:08.996059+00
+request_id     | 741a7393-889f-4c96-a343-9854bd33a108
+service        | gateway
+tenant_id      | tenant-a
+subject        | user-a
+event_type     | ACCESS_GRANTED
+object_type    | 
+object_id      | a0a0a0a0-0000-4000-8000-0000000000a1
+reason_code    | OK
+policy_version | 
+extra          | {}
+prev_hash      | ad34cdeaf881df16199bfd4d5f50c06f7c85cebfa8d9b63dfbb9c5b705e69d1c
+hash           | d6aa340e68282bc387f03a4ad3fdf88b6da33d81cbd40e35578ffd86d27ba717
+-[ RECORD 4 ]--+-----------------------------------------------------------------
+seq            | 4
+event_id       | bda797c0-8db9-4861-833a-20bd3811d96f
+ts             | 1795699989.11309
+received_at    | 2026-11-26 13:33:09.114571+00
+request_id     | 741a7393-889f-4c96-a343-9854bd33a108
+service        | security
+tenant_id      | tenant-a
+subject        | security-service
+event_type     | ENCRYPT
+object_type    | 
+object_id      | a0a0a0a0-0000-4000-8000-0000000000a1
+reason_code    | OK
+policy_version | 
+extra          | {"key_version": 1}
+prev_hash      | d6aa340e68282bc387f03a4ad3fdf88b6da33d81cbd40e35578ffd86d27ba717
+hash           | cdec732ea34a13644c0849cfcb2c6758cd72fec2acb3e171112e2baa264f823c
+-[ RECORD 5 ]--+-----------------------------------------------------------------
+seq            | 5
+event_id       | 0f09be96-3371-4946-8f6e-07f75e289c14
+ts             | 1795699989.1429002
+received_at    | 2026-11-26 13:33:09.143792+00
+request_id     | 7999e1c7-d65a-4232-b9e3-6cbeabe09f43
+service        | pdp
+tenant_id      | tenant-a
+subject        | user-a
+event_type     | DECISION_ALLOW
+object_type    | record
+object_id      | a0a0a0a0-0000-4000-8000-0000000000a1
+reason_code    | OK
+policy_version | 1.4.0
+extra          | {}
+prev_hash      | cdec732ea34a13644c0849cfcb2c6758cd72fec2acb3e171112e2baa264f823c
+hash           | bc3d52008ba6bd9a374c2cff43238f33741038d198b3446607900b2e5f978c22
+-[ RECORD 6 ]--+-----------------------------------------------------------------
+seq            | 6
+event_id       | 60905776-b608-48f5-8862-d618fc288f28
+ts             | 1795699989.145926
+received_at    | 2026-11-26 13:33:09.146381+00
+request_id     | 7999e1c7-d65a-4232-b9e3-6cbeabe09f43
+service        | gateway
+tenant_id      | tenant-a
+subject        | user-a
+event_type     | ACCESS_GRANTED
+object_type    | 
+object_id      | a0a0a0a0-0000-4000-8000-0000000000a1
+reason_code    | OK
+policy_version | 
+extra          | {}
+prev_hash      | bc3d52008ba6bd9a374c2cff43238f33741038d198b3446607900b2e5f978c22
+hash           | be5bcf45ffcd2e757598b1176f72e63a77a1564c0e934aaba12cfb94bc850704
+-[ RECORD 7 ]--+-----------------------------------------------------------------
+seq            | 7
+event_id       | 0fbad756-6559-474d-8252-d522eb509960
+ts             | 1795699989.1534019
+received_at    | 2026-11-26 13:33:09.154965+00
+request_id     | 7999e1c7-d65a-4232-b9e3-6cbeabe09f43
+service        | processing
+tenant_id      | tenant-a
+subject        | user-a
+event_type     | SANDBOX_STARTED
+object_type    | 
+object_id      | a0a0a0a0-0000-4000-8000-0000000000a1
+reason_code    | sandbox-tenant-a-58ce52c9
+policy_version | 
+extra          | {}
+prev_hash      | be5bcf45ffcd2e757598b1176f72e63a77a1564c0e934aaba12cfb94bc850704
+hash           | 0d5c784e0ae36aaa7e8d77dfe93bfc9c3a72c3cf540e2fbd2a29777874be1b27
+-[ RECORD 8 ]--+-----------------------------------------------------------------
+seq            | 8
+event_id       | e11b8237-3c22-4e4f-88d7-eebf8dec9ce5
+ts             | 1795699990.743112
+received_at    | 2026-11-26 13:33:10.743797+00
+request_id     | 7999e1c7-d65a-4232-b9e3-6cbeabe09f43
+service        | security
+tenant_id      | tenant-a
+subject        | security-service
+event_type     | DECRYPT
+object_type    | 
+object_id      | a0a0a0a0-0000-4000-8000-0000000000a1
+reason_code    | OK
+policy_version | 
+extra          | {"key_version": 1}
+prev_hash      | 0d5c784e0ae36aaa7e8d77dfe93bfc9c3a72c3cf540e2fbd2a29777874be1b27
+hash           | edadad858c45fce9927fe2454adcfa132d9f9ea2e4ea9d87b25c5d979caf95cc
+-[ RECORD 9 ]--+-----------------------------------------------------------------
+seq            | 9
+event_id       | c2cbddda-239c-454e-b8b3-56b15db9cb01
+ts             | 1795699990.746754
+received_at    | 2026-11-26 13:33:10.747162+00
+request_id     | 7999e1c7-d65a-4232-b9e3-6cbeabe09f43
+service        | security
+tenant_id      | tenant-a
+subject        | security-service
+event_type     | ENCRYPT
+object_type    | 
+object_id      | a0a0a0a0-0000-4000-8000-0000000000a1:result
+reason_code    | OK
+policy_version | 
+extra          | {"key_version": 1}
+prev_hash      | edadad858c45fce9927fe2454adcfa132d9f9ea2e4ea9d87b25c5d979caf95cc
+hash           | 7aed4a21c25048c8a7f098b0b510a92b5d63ce9ec5a1bac4dffa63159716c9ef
+-[ RECORD 10 ]-+-----------------------------------------------------------------
+seq            | 10
+event_id       | 81fa7c2c-e8a8-4931-9fa6-a51e7070597c
+ts             | 1795699993.7178888
+received_at    | 2026-11-26 13:33:13.727508+00
+request_id     | 7999e1c7-d65a-4232-b9e3-6cbeabe09f43
+service        | processing
+tenant_id      | tenant-a
+subject        | user-a
+event_type     | SANDBOX_FINISHED
+object_type    | 
+object_id      | a0a0a0a0-0000-4000-8000-0000000000a1
+reason_code    | OK
+policy_version | 
+extra          | {}
+prev_hash      | 7aed4a21c25048c8a7f098b0b510a92b5d63ce9ec5a1bac4dffa63159716c9ef
+hash           | 2073d7c7de2383dbcd017319229521d59986e5c999b6205d36073e698f36d8aa
+-[ RECORD 11 ]-+-----------------------------------------------------------------
+seq            | 11
+event_id       | fd32a2fc-a368-4628-8e6a-bf5081177757
+ts             | 1795699993.7917488
+received_at    | 2026-11-26 13:33:13.798741+00
+request_id     | d2ed846c-e17b-4b62-8d32-908563273da4
+service        | pdp
+tenant_id      | tenant-a
+subject        | user-a
+event_type     | DECISION_ALLOW
+object_type    | record
+object_id      | a0a0a0a0-0000-4000-8000-0000000000a1:result
+reason_code    | OK
+policy_version | 1.4.0
+extra          | {}
+prev_hash      | 2073d7c7de2383dbcd017319229521d59986e5c999b6205d36073e698f36d8aa
+hash           | caf3135120ada8ce6f8bce496d786b203219b13965b01de50d84e7002d7d035b
+-[ RECORD 12 ]-+-----------------------------------------------------------------
+seq            | 12
+event_id       | 9271eb42-d4f2-4d7d-8925-4c7227f08b1d
+ts             | 1795699993.801791
+received_at    | 2026-11-26 13:33:13.802391+00
+request_id     | d2ed846c-e17b-4b62-8d32-908563273da4
+service        | gateway
+tenant_id      | tenant-a
+subject        | user-a
+event_type     | ACCESS_GRANTED
+object_type    | 
+object_id      | a0a0a0a0-0000-4000-8000-0000000000a1:result
+reason_code    | OK
+policy_version | 
+extra          | {}
+prev_hash      | caf3135120ada8ce6f8bce496d786b203219b13965b01de50d84e7002d7d035b
+hash           | 6d0bb4420dc26f3743229deae483e1a4e6f4663cba815e4c1b29a0bd23cd810e
+-[ RECORD 13 ]-+-----------------------------------------------------------------
+seq            | 13
+event_id       | 17c6a190-d442-42fc-a6bf-c41713b3c9fd
+ts             | 1795699993.8112774
+received_at    | 2026-11-26 13:33:13.813764+00
+request_id     | d2ed846c-e17b-4b62-8d32-908563273da4
+service        | security
+tenant_id      | tenant-a
+subject        | security-service
+event_type     | DECRYPT
+object_type    | 
+object_id      | a0a0a0a0-0000-4000-8000-0000000000a1:result
+reason_code    | OK
+policy_version | 
+extra          | {"key_version": 1}
+prev_hash      | 6d0bb4420dc26f3743229deae483e1a4e6f4663cba815e4c1b29a0bd23cd810e
+hash           | cc128641d832edaa4b587ae61f315cd4fb6d7b95171c789aa80506c997221695
+-[ RECORD 14 ]-+-----------------------------------------------------------------
+seq            | 14
+event_id       | 6774073d-892a-4433-823e-da2e2f5e5b59
+ts             | 1795700203.2261395
+received_at    | 2026-11-26 13:36:43.239495+00
+request_id     | e4595d45-770d-4253-883a-e251cdbc6b43
+service        | gateway
+tenant_id      | tenant-b
+subject        | user-b
+event_type     | AUTH_SUCCESS
+object_type    | 
+object_id      | 
+reason_code    | 
+policy_version | 
+extra          | {}
+prev_hash      | cc128641d832edaa4b587ae61f315cd4fb6d7b95171c789aa80506c997221695
+hash           | 86d2857d7d009dc9c23396ab9ff9c7868a831903d346f8f70f319534caec175d
+-[ RECORD 15 ]-+-----------------------------------------------------------------
+seq            | 15
+event_id       | 3716206f-e93e-41bc-a379-0a947416b1d1
+ts             | 1795700203.2792451
+received_at    | 2026-11-26 13:36:43.284781+00
+request_id     | bfff9fb2-1037-462e-91b3-81645981ce16
+service        | pdp
+tenant_id      | tenant-b
+subject        | user-b
+event_type     | DECISION_DENY
+object_type    | record
+object_id      | a0a0a0a0-0000-4000-8000-0000000000a1
+reason_code    | FOREIGN_OWNER
+policy_version | 1.4.0
+extra          | {}
+prev_hash      | 86d2857d7d009dc9c23396ab9ff9c7868a831903d346f8f70f319534caec175d
+hash           | 0c28411a8809fb1dacbdadb356fc2bde8aa71abb3a082b87a5c8e99f611063fb
+-[ RECORD 16 ]-+-----------------------------------------------------------------
+seq            | 16
+event_id       | bf481f7c-3681-4ae0-8fe3-1de68d687905
+ts             | 1795700203.2890072
+received_at    | 2026-11-26 13:36:43.289582+00
+request_id     | bfff9fb2-1037-462e-91b3-81645981ce16
+service        | gateway
+tenant_id      | tenant-b
+subject        | user-b
+event_type     | ACCESS_DENIED
+object_type    | 
+object_id      | a0a0a0a0-0000-4000-8000-0000000000a1
+reason_code    | OWNERSHIP_OR_ABSENT
+policy_version | 
+extra          | {}
+prev_hash      | 0c28411a8809fb1dacbdadb356fc2bde8aa71abb3a082b87a5c8e99f611063fb
+hash           | bb130694db95b1bd91313a1d8249a9bc58a1387875061c4e2d9ed32313812d74
+

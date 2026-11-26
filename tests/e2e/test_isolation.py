@@ -1,6 +1,6 @@
 import json, subprocess, urllib.request, uuid, pytest
-
-BASE = "http://localhost:8080"
+import os
+BASE = os.environ.get("E2E_BASE", "http://localhost:8080")
 A = "a0a0a0a0-0000-4000-8000-0000000000a1"
 
 def call(method, path, token=None, body=None):
@@ -61,8 +61,12 @@ def test_bad_token():
     assert call("GET", f"/v1/data/{A}", "invalid.token")[0] == 401
 
 # --- У2: подмена метки владельца в хранилище ---
-PSQL = ["docker", "compose", "-f", "deploy/compose/docker-compose.yml",
-        "exec", "-T", "postgres", "psql", "-U", "app", "-d", "security", "-c"]
+if os.environ.get("E2E_TARGET") == "k8s":
+    PSQL = ["kubectl", "-n", "security-pattern", "exec", "deploy/postgres", "--",
+            "psql", "-U", "app", "-d", "security", "-c"]
+else:
+    PSQL = ["docker", "compose", "-f", "deploy/compose/docker-compose.yml",
+            "exec", "-T", "postgres", "psql", "-U", "app", "-d", "security", "-c"]
 
 def test_u2_label_tamper(tok_a, tok_b):
     call("POST", f"/v1/data/{A}", tok_a, {"payload": "u2 secret"})
