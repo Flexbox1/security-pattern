@@ -100,8 +100,13 @@ async def audit(event_type: str, tenant_id: str, request_id: str, obj: str = "",
     ev = {"event_id": str(uuid.uuid4()), "timestamp": time.time(), "request_id": request_id,
           "service": "security", "tenant_id": tenant_id, "subject": "security-service",
           "event_type": event_type, "object_id": obj, "reason_code": reason, **extra}
-    try: await http.post(f"{AUDIT_URL}/v1/events", json=ev)
-    except Exception as e: log.warning("audit unavailable: %s", e)
+    for attempt in (1, 2):
+        try:
+            r = await http.post(f"{AUDIT_URL}/v1/events", json=ev)
+            r.raise_for_status()
+            return
+        except Exception as e:
+            log.warning("audit unavailable (attempt %d): %s", attempt, e)
 
 # ---------- Tenant Context Validator ----------
 def validate_ctx(body_tenant: str, hdr_tenant: Optional[str]):

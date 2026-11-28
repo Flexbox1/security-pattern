@@ -50,10 +50,13 @@ async def audit(req: DecideIn, event_type: str, reason: str):
              "service": "pdp", "tenant_id": req.tenant_id, "subject": req.subject,
              "event_type": event_type, "object_type": req.object_type, "object_id": req.object_id,
              "reason_code": reason, "policy_version": POLICY_VERSION}
-    try:
-        await http.post(f"{AUDIT_URL}/v1/events", json=event)
-    except Exception as e:
-        log.warning("audit unavailable: %s", e)
+    for attempt in (1, 2):
+        try:
+            r = await http.post(f"{AUDIT_URL}/v1/events", json=event)
+            r.raise_for_status()
+            return
+        except Exception as e:
+            log.warning("audit unavailable (attempt %d): %s", attempt, e)
 
 def role_allows(roles: list[str], object_type: str, action: str) -> bool:
     return any(action in ROLES.get(r, {}).get(object_type, []) for r in roles)
