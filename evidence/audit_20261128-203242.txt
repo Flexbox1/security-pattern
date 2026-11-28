@@ -60,7 +60,44 @@
  60  gateway        ACCESS_GRANTED     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
  61  pdp            DECISION_ALLOW     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
  62  gateway        ACCESS_GRANTED     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 63  processing     SANDBOX_FINISHED   tenant-a  FAILED                 a0a0a0a0-0000-4000-8000-0000000000a1
+ 64  gateway        AUTH_SUCCESS       tenant-a  -                      
+ 65  pdp            DECISION_ALLOW     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 66  gateway        ACCESS_GRANTED     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 67  security       ENCRYPT            tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 68  pdp            DECISION_ALLOW     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 69  gateway        ACCESS_GRANTED     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 70  security       DECRYPT            tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 71  pdp            DECISION_ALLOW     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 72  gateway        ACCESS_GRANTED     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 73  processing     SANDBOX_STARTED    tenant-a  sandbox-tenant-a-71638e54 a0a0a0a0-0000-4000-8000-0000000000a1
+ 74  security       DECRYPT            tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 75  security       ENCRYPT            tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1:result
+ 76  processing     SANDBOX_FINISHED   tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 77  pdp            DECISION_ALLOW     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1:result
+ 78  gateway        ACCESS_GRANTED     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1:result
+ 79  security       DECRYPT            tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1:result
+ 80  gateway        AUTH_SUCCESS       tenant-b  -                      
+ 81  pdp            DECISION_DENY      tenant-b  FOREIGN_OWNER          a0a0a0a0-0000-4000-8000-0000000000a1
+ 82  gateway        ACCESS_DENIED      tenant-b  OWNERSHIP_OR_ABSENT    a0a0a0a0-0000-4000-8000-0000000000a1
+ 83  pdp            DECISION_DENY      tenant-b  FOREIGN_OWNER          a0a0a0a0-0000-4000-8000-0000000000a1
+ 84  gateway        ACCESS_DENIED      tenant-b  OWNERSHIP_OR_ABSENT    a0a0a0a0-0000-4000-8000-0000000000a1
+ 85  pdp            DECISION_DENY      tenant-a  ABSENT                 1d99c426-cfea-4228-b5cb-5c82605711d0
+ 86  gateway        ACCESS_DENIED      tenant-a  OWNERSHIP_OR_ABSENT    1d99c426-cfea-4228-b5cb-5c82605711d0
+ 87  pdp            DECISION_DENY      tenant-b  FOREIGN_OWNER          a0a0a0a0-0000-4000-8000-0000000000a1
+ 88  gateway        ACCESS_DENIED      tenant-b  OWNERSHIP_OR_ABSENT    a0a0a0a0-0000-4000-8000-0000000000a1
+ 89  gateway        AUTH_MISSING       -         -                      
+ 90  gateway        AUTH_INVALID       -         DecodeError            
+ 91  pdp            DECISION_ALLOW     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 92  gateway        ACCESS_GRANTED     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 93  security       ENCRYPT            tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 94  pdp            DECISION_ALLOW     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 95  gateway        ACCESS_GRANTED     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 96  security       DECRYPT_FOREIGN_ATTEMPT tenant-a  -                      a0a0a0a0-0000-4000-8000-0000000000a1
+ 97  pdp            DECISION_ALLOW     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 98  gateway        ACCESS_GRANTED     tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
+ 99  security       DECRYPT            tenant-a  OK                     a0a0a0a0-0000-4000-8000-0000000000a1
 
-Записей: 62
+Записей: 99
 Цепочка prev_hash -> hash: связна
 События tenant-a: все на месте

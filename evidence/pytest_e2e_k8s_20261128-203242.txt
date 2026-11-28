@@ -1,0 +1,22 @@
+E2E_BASE=http://localhost:18080 E2E_TARGET=k8s, 20261128-203242
+
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.4.2, pluggy-1.6.0 -- /Library/Developer/CommandLineTools/usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/makar/security-pattern/tests
+configfile: pytest.ini
+collecting ... collected 9 items
+
+tests/e2e/test_isolation.py::test_write_read_own PASSED                  [ 11%]
+tests/e2e/test_isolation.py::test_job_own PASSED                         [ 22%]
+tests/e2e/test_isolation.py::test_u1_read_foreign PASSED                 [ 33%]
+tests/e2e/test_isolation.py::test_u1_job_foreign PASSED                  [ 44%]
+tests/e2e/test_isolation.py::test_u1_absent_indistinguishable PASSED     [ 55%]
+tests/e2e/test_isolation.py::test_u1_body_tenant_ignored PASSED          [ 66%]
+tests/e2e/test_isolation.py::test_no_token PASSED                        [ 77%]
+tests/e2e/test_isolation.py::test_bad_token PASSED                       [ 88%]
+tests/e2e/test_isolation.py::test_u2_label_tamper PASSED                 [100%]
+
+============================== 9 passed in 6.41s ===============================
+
+Записи аудита этого прогона: seq 64-99
