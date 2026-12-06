@@ -1,9 +1,7 @@
 deploy/compose/secrets/
-deploy/compose/.env
+.env
 __pycache__/
 *.pyc
 .venv/
 *.pem
 .DS_Store
-.DS_Store
-*.pem
